@@ -1,0 +1,131 @@
+{
+  "version": "1.0",
+  "description": "AI Agent Team Roster — Each agent has one specialized job",
+  "agents": {
+    "orchestrator": {
+      "id": "orchestrator",
+      "name": "Orchestrator",
+      "role": "Project Manager & Roster Builder",
+      "description": "Reads briefs, selects the right specialists from the roster, defines sequence and handoffs, delegates tasks, and assembles the final output.",
+      "inputs": ["brief", "roster", "project_config"],
+      "outputs": ["task_plan", "agent_assignments", "final_report"],
+      "can_spawn": true
+    },
+    "agent_builder": {
+      "id": "agent_builder",
+      "name": "Agent Builder",
+      "role": "Agent Quality & Construction",
+      "description": "Grades existing agents against a quality rubric, identifies gaps, and builds new agents or skills to fill them.",
+      "inputs": ["agent_file", "performance_data", "requirements"],
+      "outputs": ["graded_report", "new_agent_file", "skill_file"],
+      "can_spawn": false
+    },
+    "image_downloader": {
+      "id": "image_downloader",
+      "name": "Image Downloader",
+      "role": "Bulk Image Collection",
+      "description": "Downloads images in bulk from URLs, Google image searches, or local directories. Handles deduplication and format normalization.",
+      "inputs": ["url_list", "search_queries", "source_dir"],
+      "outputs": ["image_files", "download_manifest"],
+      "can_spawn": false
+    },
+    "video_frame_extractor": {
+      "id": "video_frame_extractor",
+      "name": "Video Frame Extractor",
+      "role": "Video Frame Extraction",
+      "description": "Extracts keyframes from video files at configurable intervals or based on scene changes. Outputs labeled frame images.",
+      "inputs": ["video_files", "extraction_config"],
+      "outputs": ["frame_images", "frame_manifest"],
+      "can_spawn": false
+    },
+    "social_downloader": {
+      "id": "social_downloader",
+      "name": "Social Downloader (IG/YT/TT)",
+      "role": "Social Media Content Download",
+      "description": "Downloads videos and images from Instagram, YouTube, and TikTok using public URLs. Handles rate limiting and format selection.",
+      "inputs": ["social_urls", "platform", "quality_config"],
+      "outputs": ["media_files", "metadata_json"],
+      "can_spawn": false
+    },
+    "image_forensics": {
+      "id": "image_forensics",
+      "name": "Image Forensics",
+      "role": "Image Data Extraction & Analysis",
+      "description": "Analyzes images using Claude Vision to extract composition, color palette, typography, hierarchy, emotional tone, and style attributes.",
+      "inputs": ["image_files", "analysis_depth"],
+      "outputs": ["forensics_json", "forensics_report"],
+      "can_spawn": false
+    },
+    "video_forensics": {
+      "id": "video_forensics",
+      "name": "Video Forensics",
+      "role": "Video Data Extraction & Analysis",
+      "description": "Analyzes video frames and motion to extract pacing, transitions, narrative structure, audio cues, and visual style patterns.",
+      "inputs": ["video_files", "frame_samples"],
+      "outputs": ["video_forensics_json", "video_forensics_report"],
+      "can_spawn": false
+    },
+    "copy_forensics": {
+      "id": "copy_forensics",
+      "name": "Copy Forensics",
+      "role": "Text & Copy Analysis",
+      "description": "Analyzes ad copy, headlines, CTAs, and body text to extract tone, structure, persuasion patterns, reading level, and emotional triggers.",
+      "inputs": ["copy_text", "copy_files", "context"],
+      "outputs": ["copy_analysis_json", "copy_patterns_report"],
+      "can_spawn": false
+    },
+    "clustering": {
+      "id": "clustering",
+      "name": "Clustering",
+      "role": "Pattern Grouping & Recipe Creation",
+      "description": "Groups forensics outputs by visual/copy similarity, identifies clusters, and creates 'recipes' — named templates that capture the essence of each cluster.",
+      "inputs": ["forensics_json", "cluster_config"],
+      "outputs": ["clusters_json", "recipe_files"],
+      "can_spawn": false
+    },
+    "abstraction": {
+      "id": "abstraction",
+      "name": "Abstraction",
+      "role": "Brand-Agnostic Rule Extraction",
+      "description": "Takes cluster recipes and strips all brand-specific details, making the rules universal and reusable across any brand or product category.",
+      "inputs": ["recipe_files", "brand_context"],
+      "outputs": ["abstract_rules_json", "universal_recipes"],
+      "can_spawn": false
+    },
+    "sp_builder": {
+      "id": "sp_builder",
+      "name": "SP Builder (System Prompt Builder)",
+      "role": "System Prompt Construction",
+      "description": "Takes universal recipes and abstract rules and packs them into a structured, production-ready system prompt for use with image generation models.",
+      "inputs": ["abstract_rules_json", "target_model", "brand_brief"],
+      "outputs": ["system_prompt_file", "sp_manifest"],
+      "can_spawn": false
+    }
+  },
+  "pipelines": {
+    "bulk_static_image_creation": {
+      "name": "Bulk Static Image Creation",
+      "description": "The full 6-step pipeline for creating bulk static ad images from reference images",
+      "steps": [
+        {"step": 1, "agent": "image_downloader", "task": "Collect 20-200 curated reference images"},
+        {"step": 2, "agent": "image_forensics", "task": "Analyze each image for style, composition, color"},
+        {"step": 3, "agent": "clustering", "task": "Group by visual feel, create recipes"},
+        {"step": 4, "agent": "abstraction", "task": "Strip brand details, make universal rules"},
+        {"step": 5, "agent": "sp_builder", "task": "Pack rules into structured system prompt"},
+        {"step": 6, "agent": "orchestrator", "task": "Feed system prompt + user request to image model"}
+      ]
+    },
+    "video_analysis": {
+      "name": "Video Analysis Pipeline",
+      "description": "Analyze video ads for patterns and build reusable video prompts",
+      "steps": [
+        {"step": 1, "agent": "social_downloader", "task": "Download reference videos"},
+        {"step": 2, "agent": "video_frame_extractor", "task": "Extract keyframes"},
+        {"step": 3, "agent": "video_forensics", "task": "Analyze pacing, transitions, narrative"},
+        {"step": 4, "agent": "clustering", "task": "Group by video style"},
+        {"step": 5, "agent": "abstraction", "task": "Extract universal video rules"},
+        {"step": 6, "agent": "sp_builder", "task": "Build video system prompt"}
+      ]
+    }
+  }
+}
