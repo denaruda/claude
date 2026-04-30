@@ -93,7 +93,8 @@ const Api_ = {
       + '?api_id='  + encodeURIComponent(CONFIG.api.id)
       + '&api_key=' + encodeURIComponent(CONFIG.api.key)
       + '&columns=' + encodeURIComponent(CONFIG.api.columns.join(','))
-      + '&date='    + encodeURIComponent(dateParam);
+      + '&date='    + encodeURIComponent(dateParam)
+      + '&limit=500';
 
     const res  = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true });
     const code = res.getResponseCode();
@@ -104,11 +105,18 @@ const Api_ = {
     return Api_.unwrap(JSON.parse(body));
   },
 
+  // TLD CRM returns: { response: { results: { records: [...], totals: {...} } } }
+  // Fall back to a few other common shapes just in case.
   unwrap: function (json) {
+    if (!json) return [];
     if (Array.isArray(json)) return json;
-    if (json && Array.isArray(json.results)) return json.results;
-    if (json && Array.isArray(json.data))    return json.data;
-    if (json && json.response && Array.isArray(json.response.results)) return json.response.results;
+    if (json.response && json.response.results && Array.isArray(json.response.results.records)) {
+      return json.response.results.records;
+    }
+    if (Array.isArray(json.records)) return json.records;
+    if (Array.isArray(json.results)) return json.results;
+    if (Array.isArray(json.data))    return json.data;
+    if (json.response && Array.isArray(json.response.results)) return json.response.results;
     return [];
   }
 };
