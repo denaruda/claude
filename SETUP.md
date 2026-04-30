@@ -38,8 +38,8 @@ no laptop has to stay open.
 Near the top of `Code.gs`, double-check:
 
 ```js
-const API_ID  = '390';
-const API_KEY = '1319b6f2-c39a-43d5-8322-0de7b92e487b';
+const API_ID  = '450';
+const API_KEY = '10d02f41-9a45-4d4f-b894-965086a1b0ff';
 const TIME_ZONE = 'America/New_York';
 ```
 
@@ -62,7 +62,7 @@ decide what "Today" and "this week" mean when building the week range.
 
 If you see an error in the Apps Script logs that looks like
 `API 400 ... unknown column ...`, see [API-COLUMNS.md](API-COLUMNS.md) — your
-TLD CRM admin needs to enable that column on API key 390.
+TLD CRM admin needs to enable that column on API key 450.
 
 ## 5. Turn on the every-minute refresh
 

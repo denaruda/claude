@@ -4,14 +4,14 @@ The dashboard hits this endpoint (you'll find the same URL in `dashboard.gs`):
 
 ```
 https://kig.tldcrm.com/api/egress/report_cpa_agent
-  ?api_id=390
-  &api_key=1319b6f2-c39a-43d5-8322-0de7b92e487b
+  ?api_id=450
+  &api_key=10d02f41-9a45-4d4f-b894-965086a1b0ff
   &columns=<comma-separated list>
   &date=<Today | YYYY-MM-DD,YYYY-MM-DD>
 ```
 
 Your starter URL only requested 5 columns. To get every metric the dashboard
-shows, ask your TLD CRM admin to make sure API key **390** is allowed to
+shows, ask your TLD CRM admin to make sure API key **450** is allowed to
 return the columns below, then keep `API_COLUMNS` in `dashboard.gs` in sync.
 
 ## Columns to enable / request
@@ -71,6 +71,6 @@ API 400 for date=Today: {"error":"Invalid column: cpa_agency", ...}
 
 Two ways to recover:
 
-1. Have TLD CRM enable the column on key 390 (preferred), or
+1. Have TLD CRM enable the column on key 450 (preferred), or
 2. Remove that entry from `API_COLUMNS` in `dashboard.gs`. The dashboard will
    keep working but that column will show 0 for every agent.
