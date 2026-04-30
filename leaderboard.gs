@@ -26,7 +26,19 @@ const CONFIG = Object.freeze({
       'sales',
       'cpa_agent',
       'cpa_agency'
-    ]
+    ],
+    // Which API field holds the COUNT of deals/policies sold per agent.
+    // TLD CRM's `sales` column on report_cpa_agent commonly returns revenue $
+    // rather than a count, which makes the totals balloon. Ask your CRM admin
+    // which column is the deal count and set the name here. Common candidates:
+    //   'count_sales', 'sales_count', 'deals', 'policies', 'conversions'
+    // Whatever you put here MUST also appear in the `columns` list above.
+    dealCountField: 'sales'
+  },
+  filter: {
+    // Hide agents with zero activity in the period (no calls + no time + no
+    // sales). This drops CRM-inactive accounts and anyone idle in the period.
+    hideZeroActivity: true
   },
   sheet: {
     tabName: 'Leaderboard',
@@ -145,6 +157,7 @@ const DateRange_ = {
 // =====================================================================
 const Rows_ = {
   build: function (todayRaw, weekRaw) {
+    const dealField = CONFIG.api.dealCountField;
     const map = {};
 
     todayRaw.forEach(function (r) {
@@ -152,7 +165,7 @@ const Rows_ = {
       map[id] = {
         agent_id:  r.agent_id,
         agent:     r.agent || '(unknown)',
-        salesDay:  Rows_.n(r.sales),
+        salesDay:  Rows_.n(r[dealField]),
         salesWeek: 0,
         inbound:   Rows_.n(r.calls_inbound),
         outbound:  Rows_.n(r.calls_outbound),
@@ -181,14 +194,23 @@ const Rows_ = {
           cpaAgency: Rows_.n(r.cpa_agency)
         };
       }
-      map[id].salesWeek = Rows_.n(r.sales);
+      map[id].salesWeek = Rows_.n(r[dealField]);
     });
 
-    return Object.keys(map).map(function (k) { return map[k]; })
-      .sort(function (a, b) {
-        if (b.salesWeek !== a.salesWeek) return b.salesWeek - a.salesWeek;
-        return b.salesDay - a.salesDay;
+    let agents = Object.keys(map).map(function (k) { return map[k]; });
+
+    if (CONFIG.filter.hideZeroActivity) {
+      agents = agents.filter(function (a) {
+        return (a.inbound + a.outbound + a.billable
+              + a.talkSecs + a.pauseSecs
+              + a.salesDay + a.salesWeek) > 0;
       });
+    }
+
+    return agents.sort(function (a, b) {
+      if (b.salesWeek !== a.salesWeek) return b.salesWeek - a.salesWeek;
+      return b.salesDay - a.salesDay;
+    });
   },
 
   n: function (v) { const n = Number(v); return isFinite(n) ? n : 0; }
